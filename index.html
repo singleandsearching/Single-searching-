@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Single and Searching</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#f0f2f5;color:#1c1e21;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:480px;background:#f0f2f5;min-height:100vh;display:flex;flex-direction:column}
+header{background:#be123c;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.brand h1{font-size:1.15rem;font-weight:800}
+.brand small{display:block;font-size:.72rem;color:#ffe4e6}
+.pill{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer}
+.pill.vip{background:#facc15;color:#111}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:58px;z-index:19}
+.tab{flex:1;padding:12px 4px;text-align:center;font-size:.82rem;font-weight:700;color:#65676b;cursor:pointer}
+.tab.active{border-bottom:3px solid #be123c;color:#be123c}
+.screen{display:none;flex:1;padding:12px;flex-direction:column}
+.screen.active{display:flex}
+.box{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:12px}
+h2{color:#9f1239;font-size:1.3rem;margin-bottom:6px;text-align:center}
+.sub{color:#65676b;font-size:.88rem;margin-bottom:14px;text-align:center}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:.84rem;font-weight:700;margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px;border:1px solid #ccd0d5;border-radius:8px;font-size:.95rem;background:#f9fafb}
+.btn{width:100%;background:#be123c;color:#fff;border:none;padding:13px;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.search-area{background:#fff;padding:10px;border-radius:10px;margin-bottom:12px}
+.search-area input{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:20px;font-size:.9rem;margin-bottom:8px;background:#f0f2f5}
+.filters{display:flex;gap:8px}
+.filters select{flex:1;padding:8px;border-radius:8px;border:1px solid #ddd;font-size:.84rem;font-weight:600}
+.post{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:12px;overflow:hidden}
+.post-head{padding:11px 14px;display:flex;align-items:center;justify-content:space-between}
+.post-user{display:flex;align-items:center;gap:10px}
+.ava{width:46px;height:46px;border-radius:50%;background:#ffe4e6;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#be123c;overflow:hidden;flex-shrink:0}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-pic{width:96px;height:96px;border-radius:50%;background:#ffe4e6;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;color:#be123c;overflow:hidden;border:3px solid #be123c}
+.prof-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.vbadge{background:#059669;color:#fff;font-size:.7rem;padding:3px 8px;border-radius:12px;font-weight:700}
+.post-bio{padding:0 14px 12px;font-size:.94rem;line-height:1.4}
+.post-media img{width:100%;max-height:360px;object-fit:cover;display:block}
+.vid-wrap{padding:11px 14px;background:#fff1f2;border-top:1px solid #fecdd3}
+.vid-lock{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vid-lock span{font-size:.82rem;font-weight:700;color:#9f1239}
+.vid-lock a{background:#be123c;color:#fff;text-decoration:none;padding:7px 11px;border-radius:8px;font-size:.78rem;font-weight:700}
+video.pvid{width:100%;max-height:260px;border-radius:8px;background:#000}
+.post-actions{display:flex;border-top:1px solid #e4e6eb}
+.pact{flex:1;padding:11px;background:none;border:none;font-size:.88rem;font-weight:700;color:#65676b;cursor:pointer}
+.mitem{display:flex;align-items:center;justify-content:space-between;padding:11px;background:#fff;border-radius:10px;margin-bottom:8px}
+.chat-panel{background:#fff;border-radius:12px;padding:12px;display:none;flex-direction:column;height:74vh}
+.msgs{flex:1;overflow-y:auto;padding:10px;background:#f0f2f5;border-radius:10px;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 13px;border-radius:14px;max-width:80%;font-size:.92rem}
+.them{background:#fff;align-self:flex-start}
+.me{background:#be123c;color:#fff;align-self:flex-end}
+.cinput{display:flex;gap:8px}
+.cinput input{flex:1;padding:10px 12px;border:1px solid #ccd0d5;border-radius:20px}
+.cinput button{background:#be123c;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.active{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:20px;max-width:370px;width:100%;text-align:center}
+.mbox ul{text-align:left;margin:10px 0 16px 18px;font-size:.86rem;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="brand"><h1>❤️ Single & Searching</h1><small>Senior Men & Ladies • Nigeria</small></div>
+<div id="pstat" class="pill" onclick="openM()">Free (8 Msgs) • Upgrade</div>
+</header>
+<div class="tabs" id="ntabs" style="display:none">
+<div class="tab active" onclick="stab('feed')">📰 Feed</div>
+<div class="tab" onclick="stab('post')">➕ Post Video</div>
+<div class="tab" onclick="stab('chat')">💬 Chat</div>
+<div class="tab" onclick="stab('prof')">👤 Edit Profile</div>
+<div class="tab" id="adminTabBtn" style="display:none;color:#059669" onclick="stab('admin')">🛡️ Admin</div>
+</div>
+<div class="screen active" id="regScr">
+<div class="box">
+<h2>Mature Love & Companionship</h2>
+<p class="sub">Register to meet real senior men and senior ladies across Nigeria.</p>
+<div class="fg"><label>Upload Your Real Photo</label><input type="file" id="rPhoto" accept="image/*" onchange="encodeImg(this,'reg')"></div>
+<div class="fg"><label>Your Name</label><input type="text" id="rName" placeholder="e.g., Chief Emeka or Mrs. Folake"></div>
+<div class="fg"><label>Your Age (35+)</label><input type="number" id="rAge" placeholder="e.g., 52"></div>
+<div class="fg"><label>I am a...</label><select id="rGen"><option value="Senior Man">Senior Man</option><option value="Senior Lady">Senior Lady</option></select></div>
+<div class="fg"><label>City / State</label><select id="rCity"><option>Lagos</option><option>Abuja</option><option>Enugu</option><option>Port Harcourt</option><option>Ibadan</option><option>Anambra</option><option>Owerri</option><option>Other</option></select></div>
+<div class="fg"><label>Your Street / Area Address</label><input type="text" id="rAddr" placeholder="e.g., Independence Layout, Enugu"></div>
+<div class="fg"><label>About You / What You Seek</label><textarea id="rBio" rows="2" placeholder="Write a short introduction..."></textarea></div>
+<button type="button" class="btn" onclick="registerUser()">Create Profile & Enter →</button>
+</div>
+</div>
+<div class="screen" id="feedScr">
+<div class="search-area">
+<input type="text" id="qSearch" oninput="renderFeed()" placeholder="🔍 Search real members by name, city, or bio...">
+<div class="filters">
+<select id="cFilt" onchange="renderFeed()"><option value="All">📍 All Cities</option><option>Lagos</option><option>Abuja</option><option>Enugu</option><option>Port Harcourt</option><option>Ibadan</option></select>
+<select id="gFilt" onchange="renderFeed()"><option value="All">👥 Men & Ladies</option><option value="Senior Lady">Senior Ladies</option><option value="Senior Man">Senior Men</option></select>
+</div>
+</div>
+<div id="feedList"><div class="box" style="text-align:center;color:#65676b">Loading real members...</div></div>
+</div>
+<div class="screen" id="postScr">
+<div class="box">
+<h2>Post Intro Video & Update</h2>
+<p class="sub">Share a video link (YouTube/TikTok/MP4) to your profile.</p>
+<div class="fg"><label>Update Your Bio</label><textarea id="pBioInp" rows="3" placeholder="What would you like to share today?"></textarea></div>
+<div class="fg"><label>Video Link (MP4 URL)</label><input type="url" id="pVidLink" placeholder="Paste video URL here..."></div>
+<button type="button" class="btn" onclick="savePostUpdate()">Publish Update</button>
+</div>
+</div>
+<div class="screen" id="chatScr">
+<div id="mlist"></div>
+<div id="achat" class="chat-panel">
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:8px">
+<div><strong id="cpName">Chat</strong><br><small id="msgQuota" style="color:#be123c;font-weight:700"></small></div>
+<button type="button" onclick="rMatches()" style="border:none;background:#f0f2f5;padding:6px 12px;border-radius:8px;font-weight:700">← Back</button>
+</div>
+<div class="msgs" id="cmsgs"></div>
+<div class="cinput"><input type="text" id="minp" placeholder="Type a polite message..."><button type="button" onclick="sMsg()">Send</button></div>
+</div>
+</div>
+<div class="screen" id="profScr">
+<div class="box">
+<div class="prof-pic" id="myAvatarBox">?</div>
+<div style="text-align:center;margin-bottom:12px">
+<label style="display:inline-block;background:#f0f2f5;padding:8px 14px;border-radius:20px;font-size:.82rem;font-weight:700;cursor:pointer">
+📷 Change Profile Photo
+<input type="file" accept="image/*" style="display:none" onchange="encodeImg(this,'edit')">
+</label>
+</div>
+<div class="fg"><label>Name</label><input type="text" id="eName"></div>
+<div class="fg"><label>Age</label><input type="number" id="eAge"></div>
+<div class="fg"><label>City</label><input type="text" id="eCity"></div>
+<div class="fg"><label>Address</label><input type="text" id="eAddr"></div>
+<div class="fg"><label>Bio</label><textarea id="eBio" rows="2"></textarea></div>
+<button type="button" class="btn" onclick="updateProfile()">Save Profile Changes</button>
+<div style="background:#f0f2f5;padding:12px;border-radius:8px;margin:14px 0;font-size:.88rem;text-align:center">
+<strong>Status:</strong> <span id="mpPlan">Free (8 Messages Limit • Videos Locked)</span>
+</div>
+<a id="pUpBtn" href="https://selar.com" target="_blank" class="btn" style="background:#059669">Upgrade to Senior VIP — ₦2,900</a>
+</div>
+</div>
+<div class="screen" id="adminScr">
+<div class="box">
+<h2>🛡️ Admin User Monitor</h2>
+<p class="sub">All real registered users, their addresses, and VIP controls.</p>
+<div id="adminUserList"></div>
+</div>
+</div>
+</div>
+<div class="modal" id="upMod">
+<div class="mbox">
+<h3 style="color:#9f1239;margin-bottom:6px">👑 Senior VIP — ₦2,900</h3>
+<p style="font-size:.88rem;color:#374151" id="modReason">Unlock full access to Single and Searching:</p>
+<ul>
+<li><strong>Watch All Profile Videos:</strong> View intro videos posted by senior men & ladies.</li>
+<li><strong>Unlimited Text Messages:</strong> Remove the 8-message free limit.</li>
+<li><strong>Verified VIP Badge:</strong> Appear first in searches across Nigeria.</li>
+</ul>
+<a href="https://selar.com" target="_blank" class="btn">Pay ₦2,900 on Selar Now</a>
+<button type="button" onclick="closeM()" style="margin-top:12px;background:none;border:none;color:#65676b;text-decoration:underline;cursor:pointer">Maybe Later</button>
+</div>
+</div>
+<script>
+const DB = "https://firebaseio.com";
+const cleanDB = DB.replace(/\/$/, "");
+let me = JSON.parse(localStorage.getItem("sas_me") || "null");
+let allUsers = {}, activePartner = null, chatPoll = null;
+const isAdmin = new URLSearchParams(location.search).get("admin") === "true";
+if(isAdmin) document.getElementById("adminTabBtn").style.display = "block";
+if(new URLSearchParams(location.search).get("upgraded") === "true" && me){
+  me.vip = true; localStorage.setItem("sas_me", JSON.stringify(me));
+  fetch(cleanDB + "/users/" + me.id + "/vip.json", {method:"PUT", body:"true"});
+}
+if(me){ enterApp(); }
+function encodeImg(input, mode){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const c = document.createElement("canvas");
+      const max = 260, scale = max / Math.max(img.width, img.height);
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.75);
+      if(mode === "reg"){ window.tempRegPhoto = dataUrl; }
+      else if(me){ me.photo = dataUrl; document.getElementById("myAvatarBox").innerHTML = '<img src="'+dataUrl+'">'; }
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+async function registerUser(){
+  const name = document.getElementById("rName").value.trim();
+  if(!name){ alert("Please enter your name."); return; }
+  const id = "u_" + Date.now();
+  me = {
+    id: id, name: name, age: document.getElementById("rAge").value || "50",
+    gender: document.getElementById("rGen").value, city: document.getElementById("rCity").value,
+    address: document.getElementById("rAddr").value.trim() || "Not specified",
+    bio: document.getElementById("rBio").value.trim() || "Looking for a serious, caring partner.",
+    photo: window.tempRegPhoto || "", video: "", vip: false, msgsSent: 0
+  };
+  localStorage.setItem("sas_me", JSON.stringify(me));
+  await fetch(cleanDB + "/users/" + id + ".json", {method:"PUT", body:JSON.stringify(me)});
+  enterApp();
+}
+function enterApp(){
+  document.getElementById("regScr").classList.remove("active");
+  document.getElementById("ntabs").style.display = "flex";
+  document.getElementById("feedScr").classList.add("active");
+  syncProfileUI(); loadUsers();
+}
+function syncProfileUI(){
+  const initial = me.name ? me.name.charAt(0).toUpperCase() : "U";
+  document.getElementById("myAvatarBox").innerHTML = me.photo ? '<img src="'+me.photo+'">' : initial;
+  document.getElementById("eName").value = me.name;
+  document.getElementById("eAge").value = me.age;
+  document.getElementById("eCity").value = me.city;
+  document.getElementById("eAddr").value = me.address || "";
+  document.getElementById("eBio").value = me.bio || "";
+  if(me.vip){
+    const p = document.getElementById("pstat"); p.textContent = "👑 VIP Unlimited"; p.classList.add("vip");
+    document.getElementById("mpPlan").textContent = "👑 Senior VIP (Unlimited Chat & Videos)";
+    document.getElementById("pUpBtn").style.display = "none";
+  } else {
+    const left = Math.max(0, 8 - (me.msgsSent || 0));
+    document.getElementById("pstat").textContent = "Free ("+left+" Msgs) • Upgrade";
+  }
+}
+async function updateProfile(){
+  me.name = document.getElementById("eName").value.trim() || me.name;
+  me.age = document.getElementById("eAge").value || me.age;
+  me.city = document.getElementById("eCity").value.trim() || me.city;
+  me.address = document.getElementById("eAddr").value.trim();
+  me.bio = document.getElementById("eBio").value.trim();
+  localStorage.setItem("sas_me", JSON.stringify(me));
+  await fetch(cleanDB + "/users/" + me.id + ".json", {method:"PUT", body:JSON.stringify(me)});
+  syncProfileUI(); loadUsers(); alert("✅ Your profile changes are saved!");
+}
+async function savePostUpdate(){
+  const bio = document.getElementById("pBioInp").value.trim();
+  const vid = document.getElementById("pVidLink").value.trim();
+  if(bio) me.bio = bio;
+  if(vid) me.video = vid;
+  localStorage.setItem("sas_me", JSON.stringify(me));
+  await fetch(cleanDB + "/users/" + me.id + ".json", {method:"PUT", body:JSON.stringify(me)});
+  document.getElementById("pBioInp").value = ""; document.getElementById("pVidLink").value = "";
+  stab("feed"); loadUsers(); alert("✅ Your profile update is live!");
+}
+async function loadUsers(){
+  try{
+    const res = await fetch(cleanDB + "/users.json");
+    allUsers = (await res.json()) || {};
+    if(me && allUsers[me.id]){ me.vip = allUsers[me.id].vip; localStorage.setItem("sas_me", JSON.stringify(me)); syncProfileUI(); }
+    renderFeed(); renderChatList();
+    if(isAdmin) renderAdmin();
+  } catch(e){
+    document.getElementById("feedList").innerHTML = '<div class="box" style="text-align:center;color:#be123c">Connecting to database...</div>';
+  }
+}
+function stab(t){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+  const map = {feed:0,post:1,chat:2,prof:3,admin:4};
+  document.querySelectorAll(".tab")[map[t]].classList.add("active");
+  document.getElementById(t+"Scr").classList.add("active");
+  if(t==="chat"){ renderChatList(); }
+  if(t==="admin"){ renderAdmin(); }
+}
+function renderFeed(){
+  const q = document.getElementById("qSearch").value.toLowerCase();
+  const c = document.getElementById("cFilt").value;
+  const g = document.getElementById("gFilt").value;
+  const list = Object.values(allUsers).filter(u =>
+    (c==="All" || u.city===c) && (g==="All" || u.gender===g) &&
+    ((u.name||"").toLowerCase().includes(q) || (u.city||"").toLowerCase().includes(q) || (u.bio||"").toLowerCase().includes(q))
+  ).reverse();
+  const box = document.getElementById("feedList");
+  if(!list.length){
+    box.innerHTML = '<div class="box" style="text-align:center;color:#65676b">No members found yet. Share your app link so real singles can join!</div>';
+    return;
+  }
+  box.innerHTML = list.map(u => {
+    const ini = u.name ? u.name.charAt(0).toUpperCase() : "U";
+    const ava = u.photo ? '<img src="'+u.photo+'">' : ini;
+    const bigPhoto = u.photo ? '<div class="post-media"><img src="'+u.photo+'"></div>' : '';
+    let vidHTML = "";
+    if(u.video){
+      vidHTML = me.vip ? '<div class="vid-wrap"><video class="pvid" controls src="'+u.video+'"></video></div>'
+        : '<div class="vid-wrap"><div class="vid-lock"><span>🔒 Intro Video Locked (VIP Only)</span><a href="https://selar.com" target="_blank">Unlock ₦2,900</a></div></div>';
+    }
+    const chatBtn = (u.id !== me.id) ? '<div class="post-actions"><button type="button" class="pact" onclick="openChat(\''+u.id+'\')">💬 Message '+u.name+'</button></div>' : '';
+    return '<div class="post"><div class="post-head"><div class="post-user"><div class="ava">'+ava+'</div><div><strong>'+u.name+', '+u.age+'</strong><br><small style="color:#65676b">📍 '+u.city+' • '+u.gender+'</small></div></div><span class="vbadge">'+(u.vip?'👑 VIP':'✔ Member')+'</span></div><div class="post-bio">'+(u.bio||'')+'</div>'+bigPhoto+vidHTML+chatBtn+'</div>';
+  }).join("");
+}
+function renderChatList(){
+  const l = document.getElementById("mlist");
+  document.getElementById("achat").style.display = "none"; l.style.display = "block";
+  if(chatPoll) clearInterval(chatPoll);
+  const others = Object.values(allUsers).filter(u => u.id !== me.id);
+  if(!others.length){
+    l.innerHTML = '<div class="box" style="text-align:center;color:#65676b">No other members registered yet. Once new users sign up, you can chat with them here!</div>';
+    return;
+  }
+  l.innerHTML = others.map(u => {
+    const ini = u.name ? u.name.charAt(0).toUpperCase() : "U";
+    const ava = u.photo ? '<img src="'+u.photo+'">' : ini;
+    return '<div class="mitem"><div style="display:flex;align-items:center;gap:10px"><div class="ava">'+ava+'</div><div><strong>'+u.name+', '+u.age+'</strong><br><small style="color:#65676b">📍 '+u.city+'</small></div></div><button type="button" onclick="openChat(\''+u.id+'\')" style="background:#be123c;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700">Chat</button></div>';
+  }).join("");
+}
+function rMatches(){ renderChatList(); }
+function getRoomId(id1, id2){ return [id1, id2].sort().join("_"); }
+function openChat(partnerId){
+  activePartner = allUsers[partnerId]; if(!activePartner) return;
+  stab("chat");
+  document.getElementById("mlist").style.display = "none";
+  document.getElementById("achat").style.display = "flex";
+  document.getElementById("cpName").textContent = activePartner.name;
+  updateQuota(); fetchMessages();
+  if(chatPoll) clearInterval(chatPoll);
+  chatPoll = setInterval(fetchMess
